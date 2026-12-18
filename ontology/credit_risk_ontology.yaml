@@ -1,0 +1,55 @@
+ontology_name: Commercial_Credit_Risk_Ontology
+version: 1.0
+domain: Banking & Credit Risk
+
+entities:
+  - name: Borrower
+    description: A commercial business entity receiving credit facilities.
+    table: borrowers.csv
+    primary_key: borrower_id
+    attributes:
+      - name: Borrower_Name
+        column: borrower_name
+        synonyms: ["company", "client", "customer", "business"]
+      - name: Industry
+        column: industry
+        synonyms: ["sector", "business line", "vertical"]
+      - name: Credit_Tier
+        column: credit_tier
+        synonyms: ["risk tier", "internal rating"]
+        rules:
+          - "Tier 3 represents High Risk borrowers"
+          - "Tier 2 represents Medium Risk borrowers"
+          - "Tier 1 represents Low Risk or Prime borrowers"
+
+  - name: Loan
+    description: An individual credit facility or loan issued to a borrower.
+    table: loans.csv
+    primary_key: loan_id
+    attributes:
+      - name: Loan_Status
+        column: loan_status
+        synonyms: ["status", "facility state"]
+
+relationships:
+  - name: BORROWER_HOLDS_LOANS
+    from_entity: Borrower
+    to_entity: Loan
+    cardinality: one_to_many
+    join_condition: "borrowers.borrower_id = loans.borrower_id"
+    meaning: "Each borrower can hold multiple active or closed loans."
+
+metrics:
+  - name: Total_Exposure
+    label: Exposure at Default (EAD)
+    formula: "SUM(loans.loan_amount)"
+    filter_rule: "loans.loan_status = 'ACTIVE'"
+    synonyms: ["exposure", "total loan balance", "active exposure", "loan amount"]
+    description: "Total principal balance across active loans only."
+
+  - name: Expected_Loss
+    label: Expected Loss (EL)
+    formula: "SUM(loans.loan_amount * loans.probability_of_default * loans.loss_given_default)"
+    filter_rule: "loans.loan_status = 'ACTIVE'"
+    synonyms: ["projected write-off", "bad debt exposure", "credit loss", "expected loss"]
+    description: "12-month projected dollar loss (EAD * PD * LGD) for active loans."
