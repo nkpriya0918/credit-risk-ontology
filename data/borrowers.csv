@@ -1,0 +1,6 @@
+borrower_id,borrower_name,industry,credit_tier
+B001,Lone Star Retail Group,Retail,Tier 3
+B002,Trinity Logistics LLC,Transportation,Tier 2
+B003,Metroplex Health Partners,Healthcare,Tier 1
+B004,Sunbelt Construction Co,Construction,Tier 3
+B005,Brazos Energy Corp,Energy,Tier 2
